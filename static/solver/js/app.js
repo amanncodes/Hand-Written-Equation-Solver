@@ -9,6 +9,8 @@ const canvasStatus = document.getElementById('canvas-status');
 const solveButton = document.getElementById('solve-button');
 const equationOutput = document.getElementById('equation-output');
 const resultOutput = document.getElementById('result-output');
+const equationLabel = document.getElementById('equation-label');
+const resultLabel = document.getElementById('result-label');
 const feedbackCard = document.getElementById('feedback-card');
 const symbolReviewList = document.getElementById('symbol-review-list');
 const feedbackStatus = document.getElementById('feedback-status');
@@ -43,6 +45,8 @@ function resetCanvas() {
     canvasStatus.textContent = 'Ready';
     equationOutput.textContent = '—';
     resultOutput.textContent = '—';
+    equationLabel.textContent = 'Predicted equation';
+    resultLabel.textContent = 'Result';
     feedbackCard.hidden = true;
     wholeFeedbackCard.hidden = true;
     reviewedImage = null;
@@ -198,6 +202,8 @@ solveButton.addEventListener('click', async () => {
         reviewedImage = createSolveImage();
         reviewedEquation = data.equation.replaceAll('×', '*').replaceAll('÷', '/');
         reviewedSymbols = data.symbols;
+        equationLabel.textContent = 'Predicted equation';
+        resultLabel.textContent = 'Result';
         equationOutput.textContent = data.equation;
         resultOutput.textContent = data.result === null ? 'Unable to solve' : data.result;
         renderSymbolReview(data.symbols);
@@ -220,7 +226,7 @@ feedbackSubmit.addEventListener('click', async () => {
     feedbackStatus.textContent = 'Saving your review...';
     try {
         const labels = [...symbolReviewList.querySelectorAll('select')].map(select => select.value);
-        const correctedEquation = labels.join('').replaceAll('*', '×').replaceAll('/', '÷');
+        const correctedEquation = labels.join('');
         const response = await fetch('/feedback/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
@@ -234,6 +240,10 @@ feedbackSubmit.addEventListener('click', async () => {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not save review.');
+        equationOutput.textContent = data.corrected_equation;
+        resultOutput.textContent = data.corrected_result;
+        equationLabel.textContent = 'Corrected equation';
+        resultLabel.textContent = 'Corrected result';
         feedbackStatus.textContent = `Thanks. ${data.saved} reviewed symbols saved.`;
         feedbackStatus.className = 'feedback-status success';
         feedbackSubmit.textContent = 'Review saved';

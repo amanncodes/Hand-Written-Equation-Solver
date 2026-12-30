@@ -85,6 +85,16 @@ def submit_feedback(request):
 
         model_version = get_model_version()
         whole_correct = bool(payload.get('whole_equation_correct'))
+        equation_to_solve = corrected_equation if not whole_correct else original_equation
+        try:
+            corrected_result = eval(equation_to_solve, {'__builtins__': {}}, {})
+        except ZeroDivisionError:
+            return JsonResponse({'error': 'Division by zero is not supported.'}, status=400)
+        except (SyntaxError, ValueError, TypeError, NameError):
+            return JsonResponse(
+                {'error': 'The corrected equation is not valid. Check the symbol labels and operator order.'},
+                status=400,
+            )
         records = [
             SymbolFeedback(
                 image=cv2_png_bytes(symbol['image']),
@@ -105,7 +115,12 @@ def submit_feedback(request):
             accepted=True,
         )
         trigger_retraining_if_ready()
-        return JsonResponse({'saved': len(records), 'retraining_started': retraining_status()})
+        return JsonResponse({
+            'saved': len(records),
+            'retraining_started': retraining_status(),
+            'corrected_equation': equation_to_solve.replace('*', '×').replace('/', '÷'),
+            'corrected_result': corrected_result,
+        })
     except (json.JSONDecodeError, binascii.Error):
         return JsonResponse({'error': 'The drawing request was not valid.'}, status=400)
     except ValueError as error:
