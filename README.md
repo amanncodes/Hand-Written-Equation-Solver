@@ -1,8 +1,8 @@
 # Handwritten Equation Solver
 
-A Streamlit web application that recognizes handwritten digits and mathematical operators, builds an equation, and calculates the result.
+A Django web application that recognizes handwritten digits and mathematical operators, builds an equation, and calculates the result.
 
-The current application uses a Convolutional Neural Network (CNN) to recognize individual symbols drawn on a canvas. OpenCV separates the drawing into symbols, the CNN classifies each symbol, and Python evaluates the resulting equation.
+The current application uses a Convolutional Neural Network (CNN) to recognize individual symbols drawn on a canvas. Django serves the interface and solve endpoint, OpenCV separates the drawing into symbols, the CNN classifies each symbol, and Python evaluates the resulting equation.
 
 Repository:
 
@@ -21,8 +21,8 @@ Repository:
 
 ## Current Workflow
 
-1. The user draws an equation on the Streamlit canvas.
-2. `app.py` saves the canvas image to `temp/temp.png`.
+1. The user draws an equation on the Django canvas.
+2. The browser sends the canvas image to `/solve/`.
 3. `predict.py` reads the image in grayscale.
 4. OpenCV applies binary thresholding and finds contours.
 5. Contours are sorted from left to right.
@@ -55,7 +55,13 @@ The current app does not support:
 
 | File | Purpose |
 |---|---|
-| `app.py` | Streamlit drawing interface and result display |
+| `manage.py` | Django project entry point |
+| `equation_solver/` | Django project settings and URL configuration |
+| `solver/` | Django solve view and app configuration |
+| `templates/solver/index.html` | Polished Django drawing interface |
+| `static/solver/css/app.css` | Responsive interface styling |
+| `static/solver/js/app.js` | Canvas tools, undo/redo, reset, eraser, and solve request |
+| `app.py` | Legacy Streamlit drawing interface |
 | `predict.py` | Image preprocessing, CNN prediction, equation creation, and evaluation |
 | `train_model.py` | Local CNN/RNN training script |
 | `cnn_model.h5` | Trained CNN used by the Streamlit app |
@@ -86,7 +92,7 @@ The training script trains:
 - both models with live accuracy/loss graph windows
 - both models with saved graph images
 
-The RNN is a separate experiment model. The Streamlit app currently loads only `cnn_model.h5`.
+The RNN is a separate experiment model. The Django app currently loads only `cnn_model.h5`.
 
 ## Training Results
 
@@ -125,16 +131,16 @@ python -m pip install --upgrade pip setuptools wheel
 python -m pip install -r requirements.txt
 ```
 
-Run the Streamlit app:
+Run the Django development server:
 
 ```powershell
-streamlit run app.py
+python manage.py runserver
 ```
 
 Open:
 
 ```text
-http://localhost:8501
+http://127.0.0.1:8000
 ```
 
 ## Training Locally

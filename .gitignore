@@ -5,3 +5,6 @@ data.zip
 __pycache__/
 *.pyc
 temp/temp.png
+temp/*.png
+db.sqlite3
+db.sqlite3-journal

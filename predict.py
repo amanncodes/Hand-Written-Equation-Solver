@@ -7,7 +7,7 @@ labels = {0: '0', 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8'
 
 model = load_model('cnn_model.h5')  
 
-def predict(image_path):
+def predict(image_path, show_image=True):
     image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
 
     _, binary_image = cv2.threshold(image, 128, 255, cv2.THRESH_BINARY_INV)
@@ -46,7 +46,8 @@ def predict(image_path):
         cv2.rectangle(image_color, (x, y), (x+w, y+h), (0, 255, 0), 2)
         cv2.putText(image_color, label, (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 0, 0), 2)
 
-    st.image(cv2.cvtColor(image_color, cv2.COLOR_BGR2RGB))
+    if show_image:
+        st.image(cv2.cvtColor(image_color, cv2.COLOR_BGR2RGB))
     equation = ''.join(labels[predicted_labels[i]] for i in range(len(predicted_labels)))
     return equation.replace('*','x'), eval(equation)
 

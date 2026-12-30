@@ -1,0 +1,122 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Handwritten Equation Solver</title>
+    <link rel="icon" href="{% static 'logo.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'solver/css/app.css' %}">
+</head>
+<body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <main class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/">
+                <img src="{% static 'logo.png' %}" alt="Equation Solver logo">
+                <span>Equation Solver</span>
+            </a>
+            <a class="repo-link" href="https://github.com/amanncodes/Hand-Written-Equation-Solver" target="_blank" rel="noreferrer">
+                View source
+                <span aria-hidden="true">↗</span>
+            </a>
+        </header>
+
+        <section class="hero">
+            <div>
+                <p class="eyebrow">CNN-powered handwriting recognition</p>
+                <h1>Write it. <span>Solve it.</span></h1>
+                <p class="hero-copy">Draw a mathematical expression on the canvas, then let the model recognize every symbol and calculate the result.</p>
+            </div>
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                <span>14 symbol classes</span>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <div class="toolbar-card">
+                <div class="tool-group">
+                    <span class="tool-label">Tool</span>
+                    <button class="tool-button active" type="button" data-tool="pen" title="Pen (P)">
+                        <span class="tool-icon">✎</span>
+                        Pen
+                    </button>
+                    <button class="tool-button" type="button" data-tool="eraser" title="Eraser (E)">
+                        <span class="tool-icon">◇</span>
+                        Eraser
+                    </button>
+                </div>
+
+                <div class="tool-group">
+                    <span class="tool-label">Pen color</span>
+                    <div class="swatches">
+                        <button class="swatch active" type="button" data-color="#151515" style="--swatch:#151515" aria-label="Black"></button>
+                        <button class="swatch" type="button" data-color="#2646d9" style="--swatch:#2646d9" aria-label="Blue"></button>
+                        <button class="swatch" type="button" data-color="#7b2cbf" style="--swatch:#7b2cbf" aria-label="Purple"></button>
+                        <button class="swatch" type="button" data-color="#087f5b" style="--swatch:#087f5b" aria-label="Green"></button>
+                    </div>
+                </div>
+
+                <div class="tool-group width-group">
+                    <label class="tool-label" for="stroke-width">Stroke</label>
+                    <input id="stroke-width" type="range" min="2" max="18" value="6">
+                    <output id="stroke-value" for="stroke-width">6 px</output>
+                </div>
+
+                <div class="tool-group history-group">
+                    <button class="icon-button" id="undo-button" type="button" title="Undo (Ctrl+Z)">↶</button>
+                    <button class="icon-button" id="redo-button" type="button" title="Redo (Ctrl+Y)">↷</button>
+                    <button class="icon-button reset-button" id="reset-button" type="button" title="Reset canvas">
+                        <span>Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="canvas-card">
+                <div class="canvas-topline">
+                    <div>
+                        <span class="canvas-label">Drawing canvas</span>
+                        <span class="canvas-help">Use one horizontal line and leave spaces between symbols.</span>
+                    </div>
+                    <span class="canvas-status" id="canvas-status">Ready</span>
+                </div>
+                <div class="canvas-wrap">
+                    <canvas id="drawing-canvas" width="900" height="360" aria-label="Handwritten equation drawing canvas"></canvas>
+                </div>
+                <div class="canvas-footer">
+                    <span>Supported: 0–9, +, −, ×, ÷</span>
+                    <span>Tip: draw symbols separately</span>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="solve-button" id="solve-button" type="button">
+                    <span>Solve equation</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+                <p id="status-message" role="status" aria-live="polite">Draw an equation and press Solve.</p>
+            </div>
+
+            <div class="result-card" id="result-card">
+                <div class="result-section">
+                    <span class="result-label">Predicted equation</span>
+                    <div class="equation-output" id="equation-output">—</div>
+                </div>
+                <div class="result-divider"></div>
+                <div class="result-section">
+                    <span class="result-label">Result</span>
+                    <div class="result-output" id="result-output">—</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <form id="csrf-form">{% csrf_token %}</form>
+    <script src="{% static 'solver/js/app.js' %}"></script>
+</body>
+</html>
