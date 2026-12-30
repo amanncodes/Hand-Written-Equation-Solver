@@ -68,6 +68,21 @@
                     <output id="stroke-value" for="stroke-width">6 px</output>
                 </div>
 
+                <div class="tool-group width-group eraser-width-group">
+                    <label class="tool-label" for="eraser-width">Eraser</label>
+                    <input id="eraser-width" type="range" min="8" max="60" value="24">
+                    <output id="eraser-value" for="eraser-width">24 px</output>
+                </div>
+
+                <div class="tool-group background-group">
+                    <span class="tool-label">Canvas</span>
+                    <div class="background-options">
+                        <button class="background-button active" type="button" data-background="plain">Plain</button>
+                        <button class="background-button" type="button" data-background="dots">Dots</button>
+                        <button class="background-button" type="button" data-background="grid">Grid</button>
+                    </div>
+                </div>
+
                 <div class="tool-group history-group">
                     <button class="icon-button" id="undo-button" type="button" title="Undo (Ctrl+Z)">↶</button>
                     <button class="icon-button" id="redo-button" type="button" title="Redo (Ctrl+Y)">↷</button>
@@ -86,7 +101,7 @@
                     <span class="canvas-status" id="canvas-status">Ready</span>
                 </div>
                 <div class="canvas-wrap">
-                    <canvas id="drawing-canvas" width="900" height="360" aria-label="Handwritten equation drawing canvas"></canvas>
+                    <canvas id="drawing-canvas" class="canvas-bg-plain" width="900" height="360" aria-label="Handwritten equation drawing canvas"></canvas>
                 </div>
                 <div class="canvas-footer">
                     <span>Supported: 0–9, +, −, ×, ÷</span>

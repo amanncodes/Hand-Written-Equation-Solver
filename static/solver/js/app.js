@@ -2,6 +2,8 @@ const canvas = document.getElementById('drawing-canvas');
 const ctx = canvas.getContext('2d');
 const strokeWidth = document.getElementById('stroke-width');
 const strokeValue = document.getElementById('stroke-value');
+const eraserWidth = document.getElementById('eraser-width');
+const eraserValue = document.getElementById('eraser-value');
 const statusMessage = document.getElementById('status-message');
 const canvasStatus = document.getElementById('canvas-status');
 const solveButton = document.getElementById('solve-button');
@@ -15,16 +17,15 @@ let drawing = false;
 let history = [];
 let redoStack = [];
 
-function fillWhite() {
+function clearCanvas() {
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
 }
 
 function resetCanvas() {
-    fillWhite();
+    clearCanvas();
     history = [];
     redoStack = [];
     canvasStatus.textContent = 'Ready';
@@ -52,9 +53,9 @@ function beginStroke(event) {
     ctx.moveTo(point.x, point.y);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = activeTool === 'eraser' ? Number(strokeWidth.value) * 3 : Number(strokeWidth.value);
-    ctx.strokeStyle = activeTool === 'eraser' ? '#ffffff' : penColor;
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineWidth = activeTool === 'eraser' ? Number(eraserWidth.value) : Number(strokeWidth.value);
+    ctx.strokeStyle = penColor;
+    ctx.globalCompositeOperation = activeTool === 'eraser' ? 'destination-out' : 'source-over';
 }
 
 function continueStroke(event) {
@@ -126,6 +127,20 @@ strokeWidth.addEventListener('input', () => {
     strokeValue.textContent = `${strokeWidth.value} px`;
 });
 
+eraserWidth.addEventListener('input', () => {
+    eraserValue.textContent = `${eraserWidth.value} px`;
+});
+
+document.querySelectorAll('[data-background]').forEach(button => {
+    button.addEventListener('click', () => {
+        document.querySelectorAll('[data-background]').forEach(option => option.classList.remove('active'));
+        button.classList.add('active');
+        canvas.classList.remove('canvas-bg-plain', 'canvas-bg-dots', 'canvas-bg-grid');
+        canvas.classList.add(`canvas-bg-${button.dataset.background}`);
+        canvasStatus.textContent = `${button.textContent} canvas`;
+    });
+});
+
 canvas.addEventListener('pointerdown', beginStroke);
 canvas.addEventListener('pointermove', continueStroke);
 canvas.addEventListener('pointerup', endStroke);
@@ -161,7 +176,7 @@ solveButton.addEventListener('click', async () => {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': csrfToken,
             },
-            body: JSON.stringify({ image: canvas.toDataURL('image/png') }),
+            body: JSON.stringify({ image: createSolveImage() }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Prediction failed.');
@@ -179,4 +194,15 @@ solveButton.addEventListener('click', async () => {
     }
 });
 
-fillWhite();
+clearCanvas();
+
+function createSolveImage() {
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const exportContext = exportCanvas.getContext('2d');
+    exportContext.fillStyle = '#ffffff';
+    exportContext.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    exportContext.drawImage(canvas, 0, 0);
+    return exportCanvas.toDataURL('image/png');
+}

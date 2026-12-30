@@ -87,6 +87,11 @@ button { cursor: pointer; }
 .width-group { margin-left: auto; }
 .width-group input { width: 105px; accent-color: var(--ink); }
 .width-group output { min-width: 40px; color: var(--muted); font-size: 12px; }
+.eraser-width-group { margin-left: 0; }
+.background-group { padding-left: 14px; border-left: 1px solid var(--line); }
+.background-options { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: #f1efea; }
+.background-button { padding: 7px 9px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; }
+.background-button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 5px rgba(20,20,20,.11); }
 .history-group { padding-left: 14px; border-left: 1px solid var(--line); }
 .icon-button { width: 38px; height: 38px; font-size: 20px; }
 .icon-button:hover { border-color: #bbb; color: var(--ink); }
@@ -99,7 +104,29 @@ button { cursor: pointer; }
 .canvas-help { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
 .canvas-status { color: #228866; font-size: 12px; font-weight: 700; }
 .canvas-wrap { padding: 22px; background: #eceae5; }
-#drawing-canvas { display: block; width: 100%; height: auto; aspect-ratio: 2.5 / 1; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px rgba(20,20,20,.08); touch-action: none; cursor: crosshair; }
+#drawing-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.5 / 1;
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(20,20,20,.08);
+    touch-action: none;
+    cursor: crosshair;
+}
+.canvas-bg-plain { background: #fff; }
+.canvas-bg-dots {
+    background-color: #fff;
+    background-image: radial-gradient(circle, rgba(20,20,20,.22) 1px, transparent 1.2px);
+    background-size: 24px 24px;
+}
+.canvas-bg-grid {
+    background-color: #fff;
+    background-image:
+        linear-gradient(rgba(20,20,20,.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20,20,20,.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
 .canvas-footer { color: var(--muted); border-top: 1px solid var(--line); font-size: 12px; }
 
 .action-row { display: flex; align-items: center; gap: 18px; }
@@ -137,6 +164,7 @@ button { cursor: pointer; }
     .hero-badge { display: none; }
     .toolbar-card { gap: 14px; }
     .width-group { margin-left: 0; }
+    .background-group { border-left: 0; padding-left: 0; }
     .history-group { border-left: 0; padding-left: 0; }
     .canvas-wrap { padding: 10px; }
     .canvas-footer { align-items: flex-start; flex-direction: column; }
