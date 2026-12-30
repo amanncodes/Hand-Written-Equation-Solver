@@ -1,0 +1,7 @@
+﻿.venv/
+data/
+handwritten_digits/
+data.zip
+__pycache__/
+*.pyc
+temp/temp.png
