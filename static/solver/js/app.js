@@ -13,6 +13,7 @@ const feedbackCard = document.getElementById('feedback-card');
 const symbolReviewList = document.getElementById('symbol-review-list');
 const feedbackStatus = document.getElementById('feedback-status');
 const feedbackSubmit = document.getElementById('feedback-submit');
+const uncertainFirstToggle = document.getElementById('uncertain-first');
 const wholeFeedbackCard = document.getElementById('whole-feedback-card');
 const equationCorrect = document.getElementById('equation-correct');
 const equationIncorrect = document.getElementById('equation-incorrect');
@@ -20,6 +21,7 @@ const csrfToken = document.querySelector('#csrf-form input[name="csrfmiddlewaret
 let reviewedImage = null;
 let reviewedEquation = '';
 let reviewedSymbols = [];
+let currentReviewSymbols = [];
 
 let activeTool = 'pen';
 let penColor = '#151515';
@@ -281,20 +283,23 @@ equationIncorrect.addEventListener('click', () => {
 
 function renderSymbolReview(symbols) {
     const classes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/', '*', '-'];
+    currentReviewSymbols = symbols;
     symbolReviewList.replaceChildren();
-    symbols.map((symbol, index) => ({ symbol, index }))
-        .sort((a, b) => a.symbol.confidence - b.symbol.confidence)
-        .forEach(({ symbol, index }) => {
+    const orderedSymbols = uncertainFirstToggle.checked
+        ? symbols.map((symbol, index) => ({ symbol, index }))
+            .sort((a, b) => a.symbol.confidence - b.symbol.confidence)
+        : symbols.map((symbol, index) => ({ symbol, index }));
+    orderedSymbols.forEach(({ symbol, index }) => {
         const row = document.createElement('label');
         row.className = 'symbol-review';
+        if (symbol.confidence < .7) row.classList.add('low-confidence');
         const number = document.createElement('span');
         number.className = 'symbol-number';
         number.textContent = `${index + 1}`;
         const detail = document.createElement('span');
         detail.className = 'symbol-prediction';
-        detail.textContent = symbol.confidence < .7
-            ? `Low confidence · ${Math.round(symbol.confidence * 100)}% · confirm`
-            : `Model read ${symbol.label} · ${Math.round(symbol.confidence * 100)}% confidence`;
+        detail.textContent = `Model read ${symbol.label} · ${Math.round(symbol.confidence * 100)}% confidence`;
+        if (symbol.confidence < .7) detail.textContent += ' · Low confidence · confirm';
         const select = document.createElement('select');
         select.setAttribute('aria-label', `Correct label for symbol ${index + 1}`);
         classes.forEach(label => {
@@ -303,7 +308,7 @@ function renderSymbolReview(symbols) {
             option.textContent = label === '*' ? '×' : label === '/' ? '÷' : label;
             option.selected = label === symbol.label;
             select.append(option);
-            });
+    });
         row.append(number, detail, select);
         symbolReviewList.append(row);
     });
@@ -313,6 +318,10 @@ function renderSymbolReview(symbols) {
     feedbackSubmit.disabled = false;
     feedbackSubmit.textContent = 'Submit review';
 }
+
+uncertainFirstToggle.addEventListener('change', () => {
+    renderSymbolReview(currentReviewSymbols);
+});
 
 clearCanvas();
 

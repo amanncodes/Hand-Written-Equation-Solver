@@ -145,7 +145,13 @@
                         <span class="result-label">Help improve recognition</span>
                         <p>Check each symbol. Accepted reviews trigger retraining after every five symbol samples.</p>
                     </div>
-                    <button class="feedback-submit" id="feedback-submit" type="button">Submit review</button>
+                    <div class="feedback-heading-actions">
+                        <label class="uncertain-toggle">
+                            <input id="uncertain-first" type="checkbox">
+                            Review uncertain symbols first
+                        </label>
+                        <button class="feedback-submit" id="feedback-submit" type="button">Submit review</button>
+                    </div>
                 </div>
                 <div class="symbol-review-list" id="symbol-review-list"></div>
                 <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
