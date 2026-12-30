@@ -1,0 +1,214 @@
+# Handwritten Equation Solver
+
+A Streamlit web application that recognizes handwritten digits and mathematical operators, builds an equation, and calculates the result.
+
+The current application uses a Convolutional Neural Network (CNN) to recognize individual symbols drawn on a canvas. OpenCV separates the drawing into symbols, the CNN classifies each symbol, and Python evaluates the resulting equation.
+
+Repository:
+
+<https://github.com/amanncodes/Hand-Written-Equation-Solver>
+
+## Features
+
+- Draw equations directly on a browser canvas
+- Adjust the drawing stroke width
+- Recognize digits `0`–`9`
+- Recognize `+`, `-`, `*`, and `/`
+- Display the predicted equation
+- Calculate the equation result
+- Use a trained CNN model for symbol recognition
+- Include a local training script for CNN and RNN experiments
+
+## Current Workflow
+
+1. The user draws an equation on the Streamlit canvas.
+2. `app.py` saves the canvas image to `temp/temp.png`.
+3. `predict.py` reads the image in grayscale.
+4. OpenCV applies binary thresholding and finds contours.
+5. Contours are sorted from left to right.
+6. Every contour is cropped, padded, resized to 32×32, and normalized.
+7. The CNN predicts one of 14 classes for every symbol.
+8. The predicted labels are joined into an equation string.
+9. Python evaluates the equation and the result is displayed.
+
+## Supported Classes
+
+The model contains 14 output classes:
+
+```text
+0 1 2 3 4 5 6 7 8 9 + / * -
+```
+
+The current app does not support:
+
+- `=` signs
+- parentheses
+- decimal points
+- variables
+- powers
+- square roots
+- fractions written vertically
+- trigonometric or logarithmic functions
+- multiple-line equations
+
+## Project Files
+
+| File | Purpose |
+|---|---|
+| `app.py` | Streamlit drawing interface and result display |
+| `predict.py` | Image preprocessing, CNN prediction, equation creation, and evaluation |
+| `train_model.py` | Local CNN/RNN training script |
+| `cnn_model.h5` | Trained CNN used by the Streamlit app |
+| `rnn_model.h5` | Trained RNN experiment model; not used by the app |
+| `Notebook.ipynb` | Original Colab-oriented training notebook |
+| `cnn_training_graph.png` | CNN training accuracy/loss graph |
+| `rnn_training_graph.png` | RNN training accuracy/loss graph |
+| `requirements.txt` | Python dependencies |
+| `logo.png` | Application logo and browser icon |
+
+## Model Training
+
+The local training script uses:
+
+- the new handwritten digit dataset in `handwritten_digits/0` through `handwritten_digits/9`
+- the existing operator dataset in `data/dataset/add`, `sub`, `mul`, and `div`
+- 32×32 grayscale images
+- pixel normalization from `0–255` to `0–1`
+- an 80/20 train/test split
+- 30 training epochs
+- Adam optimizer
+- sparse categorical crossentropy loss
+
+The training script trains:
+
+- a 14-class CNN
+- a 14-class RNN
+- both models with live accuracy/loss graph windows
+- both models with saved graph images
+
+The RNN is a separate experiment model. The Streamlit app currently loads only `cnn_model.h5`.
+
+## Training Results
+
+The latest local training run used 23,851 images.
+
+### CNN
+
+- Validation accuracy: **98.30%**
+- Model file: `cnn_model.h5`
+
+![CNN training graph](cnn_training_graph.png)
+
+### RNN
+
+- Validation accuracy: **83.36%**
+- Model file: `rnn_model.h5`
+- Not used by the Streamlit application
+
+![RNN training graph](rnn_training_graph.png)
+
+The validation accuracy is a dataset-level measure. Real handwritten input may still be recognized incorrectly because handwriting style, stroke thickness, spacing, position, and symbol size can vary.
+
+## Local Setup
+
+Create and activate a Python 3.11 virtual environment:
+
+```powershell
+python -m venv .venv
+& '.\.venv\Scripts\Activate.ps1'
+```
+
+Install dependencies:
+
+```powershell
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements.txt
+```
+
+Run the Streamlit app:
+
+```powershell
+streamlit run app.py
+```
+
+Open:
+
+```text
+http://localhost:8501
+```
+
+## Training Locally
+
+The `handwritten_digits` folder must contain digit folders `0` through `9`. The existing operator dataset must contain:
+
+```text
+data/dataset/add
+data/dataset/sub
+data/dataset/mul
+data/dataset/div
+```
+
+Run:
+
+```powershell
+python train_model.py
+```
+
+The script:
+
+1. Loads new digit images and existing operator images
+2. Shuffles and labels the dataset
+3. Creates an 80/20 train/test split
+4. Trains the CNN
+5. Opens a live CNN accuracy/loss graph
+6. Saves `cnn_model.h5`
+7. Trains the RNN
+8. Opens a live RNN accuracy/loss graph
+9. Saves `rnn_model.h5`
+10. Saves `cnn_training_graph.png` and `rnn_training_graph.png`
+
+Close each graph window after that model finishes so the script can continue.
+
+## Important Limitations
+
+### Equation Recognition
+
+The app recognizes symbols from left to right. It assumes the equation is on one horizontal line with enough spacing between symbols.
+
+### Contour Extraction
+
+OpenCV finds contours around the drawing. A handwritten character may create:
+
+- multiple contours
+- joined contours
+- disconnected parts
+- extra contours from handwriting artifacts
+
+These cases can cause incorrect symbol separation.
+
+### Equals Signs
+
+`=` is not supported. Drawing `=` can cause the model to interpret its horizontal strokes as `/` and `-`, producing an invalid equation.
+
+### Expression Evaluation
+
+The app uses Python `eval()` to calculate the equation. Invalid equations, division by zero, and malformed operator placement can raise errors.
+
+### Model Availability
+
+The app requires `cnn_model.h5` in the project root. If it is deleted or moved, `predict.py` cannot load the model.
+
+## Dataset Sources
+
+The original operator/digit dataset and Kaggle source references are listed in the original notebook and README history:
+
+- Cainvas direct dataset URL
+- Kaggle handwritten math symbols dataset
+
+The new digit dataset was extracted from `handwrittendigitsdataset.zip` into `handwritten_digits/0` through `handwritten_digits/9`.
+
+## GitHub
+
+Repository:
+
+<https://github.com/amanncodes/Hand-Written-Equation-Solver>
