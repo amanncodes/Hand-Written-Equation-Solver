@@ -112,6 +112,27 @@ def load_dataset():
                 images.append(cv2.resize(image, (32, 32)))
                 labels.append(folder)
 
+    # Human-reviewed symbols are incorporated into the next explicit training run.
+    # The running web app never updates model weights from a single submission.
+    try:
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "equation_solver.settings")
+        import django
+        django.setup()
+        from solver.models import SymbolFeedback
+
+        feedback_rows = SymbolFeedback.objects.all().iterator()
+        for row in feedback_rows:
+            image_array = np.frombuffer(bytes(row.image), dtype=np.uint8)
+            image = cv2.imdecode(image_array, cv2.IMREAD_GRAYSCALE)
+            if image is not None:
+                images.append(cv2.resize(image, (32, 32)))
+                labels.append({"+": "add", "-": "sub", "*": "mul", "/": "div"}.get(
+                    row.corrected_label, row.corrected_label
+                ))
+        print("Added reviewed feedback samples to the training set.")
+    except Exception as error:
+        print(f"No saved feedback samples loaded ({error}).")
+
     combined = list(zip(images, labels))
     random.shuffle(combined)
     images, labels = zip(*combined)

@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Learning Dashboard</title>
+    <link rel="stylesheet" href="{% static 'solver/css/app.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<main class="page-shell dashboard-shell">
+    <header class="topbar">
+        <a class="brand" href="/"><img src="{% static 'logo.png' %}" alt=""><span>Equation Solver</span></a>
+        <a class="repo-link" href="/">Back to canvas</a>
+    </header>
+    <section class="hero dashboard-hero">
+        <div>
+            <p class="eyebrow">Continual learning monitor</p>
+            <h1>Learning <span>dashboard</span></h1>
+            <p class="hero-copy">Overall equation accuracy, per-symbol accuracy, confusion, and retraining activity update after accepted feedback.</p>
+        </div>
+    </section>
+    <section class="metric-grid">
+        <article><span>Accepted symbols</span><strong id="accepted-symbols">0</strong></article>
+        <article><span>Equation feedback</span><strong id="accepted-equations">0</strong></article>
+        <article><span>Until retrain</span><strong id="until-retrain">5</strong></article>
+        <article><span>Retraining</span><strong id="retraining-status">Idle</strong></article>
+        <article><span>Active model</span><strong id="model-version">—</strong></article>
+    </section>
+    <section class="dashboard-grid">
+        <article class="chart-card"><h2>Overall equation accuracy</h2><canvas id="equation-chart"></canvas></article>
+        <article class="chart-card"><h2>Per-symbol accuracy</h2><canvas id="symbol-chart"></canvas></article>
+        <article class="chart-card wide"><h2>Confusion pairs</h2><div id="confusion-list" class="confusion-list"></div></article>
+        <article class="chart-card wide"><h2>Retraining history</h2><div id="run-list" class="run-list"></div></article>
+    </section>
+</main>
+<script>
+const equationChart = new Chart(document.getElementById('equation-chart'), {type:'line', data:{labels:[],datasets:[{label:'Equation accuracy',data:[],borderColor:'#2646d9',backgroundColor:'rgba(38,70,217,.12)',fill:true,tension:.25}]}, options:{scales:{y:{beginAtZero:true,max:100,suffix:'%'}}}});
+const symbolChart = new Chart(document.getElementById('symbol-chart'), {type:'bar', data:{labels:[],datasets:[{label:'Symbol accuracy',data:[],backgroundColor:'#f3c84b'}]}, options:{scales:{y:{beginAtZero:true,max:100}}}});
+async function refreshDashboard(){
+ const response=await fetch('/learning-data/');
+ const data=await response.json();
+ equationChart.data.labels=data.equation_points.map(p=>p.submission);
+ equationChart.data.datasets[0].data=data.equation_points.map(p=>p.accuracy);
+ equationChart.update();
+ symbolChart.data.labels=data.per_symbol.map(p=>p.label);
+ symbolChart.data.datasets[0].data=data.per_symbol.map(p=>p.accuracy);
+ symbolChart.update();
+ document.getElementById('accepted-symbols').textContent=data.accepted_symbols;
+ document.getElementById('accepted-equations').textContent=data.accepted_equations;
+ document.getElementById('until-retrain').textContent=data.corrections_until_retrain;
+ document.getElementById('retraining-status').textContent=data.retraining_running?'Running':'Idle';
+ document.getElementById('model-version').textContent=data.model_version;
+ const confusion=Object.entries(data.confusion).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ document.getElementById('confusion-list').innerHTML=confusion.length?confusion.map(([pair,count])=>`<div><strong>${pair.replace('>',' → ')}</strong><span>${count} samples</span></div>`).join(''):'<p>No confusion samples yet.</p>';
+ document.getElementById('run-list').innerHTML=data.runs.length?data.runs.map(run=>`<div><strong>Cycle ${run.cycle}: ${run.status}</strong><span>${run.message}</span></div>`).join(''):'<p>No retraining runs yet.</p>';
+}
+refreshDashboard();
+setInterval(refreshDashboard,10000);
+</script>
+</body>
+</html>

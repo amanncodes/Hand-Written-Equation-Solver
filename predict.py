@@ -1,55 +1,69 @@
 import cv2
 import numpy as np
-from tensorflow.keras.models import load_model  
-import streamlit as st 
+import os
+from tensorflow.keras.models import load_model
+import streamlit as st
 
-labels = {0: '0', 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: '+', 11: '/', 12: '*', 13: '-'}
+LABELS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/', '*', '-']
+labels = dict(enumerate(LABELS))
+MODEL_PATH = os.path.abspath('cnn_model.h5')
+model = None
+model_mtime = None
+model_version = ''
 
-model = load_model('cnn_model.h5')  
 
-def predict(image_path, show_image=True):
-    image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
+def current_model():
+    global model, model_mtime, model_version
+    mtime = os.path.getmtime(MODEL_PATH)
+    if model is None or mtime != model_mtime:
+        model = load_model(MODEL_PATH)
+        model_mtime = mtime
+        model_version = str(int(mtime * 1000))
+    return model
+
+
+def recognize(image_path):
+    """Return ordered per-symbol predictions and the exact normalized crops."""
+    image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
+    if image is None:
+        raise ValueError('Could not read the drawing image.')
 
     _, binary_image = cv2.threshold(image, 128, 255, cv2.THRESH_BINARY_INV)
-
     contours, _ = cv2.findContours(binary_image, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    contours = sorted(contours, key=lambda contour: cv2.boundingRect(contour)[0])
+    if not contours:
+        raise ValueError('No symbols were found. Draw an equation first.')
 
-    bounding_boxes = [cv2.boundingRect(contour) for contour in contours]
-    sorted_indices = sorted(range(len(bounding_boxes)), key=lambda i: bounding_boxes[i][0])
-    sorted_contours = [contours[i] for i in sorted_indices]
-
-    rois = []
-    padding = 10  
-
-    for contour in sorted_contours:
+    crops = []
+    padding = 10
+    for contour in contours:
         x, y, w, h = cv2.boundingRect(contour)
-        x_start = max(0, x - padding)
-        y_start = max(0, y - padding)
-        x_end = min(image.shape[1], x + w + padding)
-        y_end = min(image.shape[0], y + h + padding)
-        
-        roi = image[y_start:y_end, x_start:x_end]
-        roi = cv2.resize(roi, (32, 32))
-        rois.append(roi)
+        crop = image[max(0, y-padding):min(image.shape[0], y+h+padding),
+                     max(0, x-padding):min(image.shape[1], x+w+padding)]
+        crops.append(cv2.resize(crop, (32, 32)))
 
-    rois = np.array(rois)
-    rois = rois / 255.0
-    rois = np.expand_dims(rois, axis=-1)
+    batch = np.expand_dims(np.asarray(crops, dtype='float32') / 255.0, axis=-1)
+    probabilities = current_model().predict(batch, verbose=0)
+    symbols = []
+    for crop, scores in zip(crops, probabilities):
+        index = int(np.argmax(scores))
+        symbols.append({
+            'label': labels[index],
+            'confidence': float(scores[index]),
+            'image': crop,
+        })
+    return symbols
 
-    predictions = model.predict(rois)
-    predicted_labels = np.argmax(predictions, axis=1)
 
-    image_color = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
-    for i, contour in enumerate(sorted_contours):
-        x, y, w, h = cv2.boundingRect(contour)
-        label = labels[predicted_labels[i]]
-        cv2.rectangle(image_color, (x, y), (x+w, y+h), (0, 255, 0), 2)
-        cv2.putText(image_color, label, (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 0, 0), 2)
-
+def predict(image_path, show_image=True):
+    symbols = recognize(image_path)
+    equation = ''.join(symbol['label'] for symbol in symbols)
     if show_image:
-        st.image(cv2.cvtColor(image_color, cv2.COLOR_BGR2RGB))
-    equation = ''.join(labels[predicted_labels[i]] for i in range(len(predicted_labels)))
-    return equation.replace('*','x'), eval(equation)
+        image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
+        st.image(image, caption=f'Recognized: {equation}')
+    return equation.replace('*', 'x'), eval(equation)
 
 
-
+def get_model_version():
+    current_model()
+    return model_version

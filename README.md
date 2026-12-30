@@ -16,6 +16,13 @@ Repository:
 - Recognize `+`, `-`, `*`, and `/`
 - Display the predicted equation
 - Calculate the equation result
+- Review each recognized symbol and submit corrections
+- Confirm the whole equation or correct each symbol
+- Store accepted feedback for automatic retraining
+- Retrain a candidate CNN after every five accepted symbol samples
+- Promote a candidate only when validation safeguards pass
+- Reload the active CNN automatically after promotion
+- View live overall equation and per-symbol learning graphs
 - Use a trained CNN model for symbol recognition
 - Include a local training script for CNN and RNN experiments
 
@@ -69,6 +76,9 @@ The current app does not support:
 | `Notebook.ipynb` | Original Colab-oriented training notebook |
 | `cnn_training_graph.png` | CNN training accuracy/loss graph |
 | `rnn_training_graph.png` | RNN training accuracy/loss graph |
+| `templates/solver/dashboard.html` | Live learning dashboard |
+| `solver/retraining.py` | Background candidate training and promotion |
+| `solver/models.py` | Feedback, retraining, and learning event records |
 | `requirements.txt` | Python dependencies |
 | `logo.png` | Application logo and browser icon |
 
@@ -114,6 +124,56 @@ The latest local training run used 23,851 images.
 ![RNN training graph](rnn_training_graph.png)
 
 The validation accuracy is a dataset-level measure. Real handwritten input may still be recognized incorrectly because handwriting style, stroke thickness, spacing, position, and symbol size can vary.
+
+## Feedback Learning Loop
+
+After each solve, the interface asks whether the whole equation was correct.
+
+- **Yes, correct** accepts the recognized symbols as confirmed examples.
+- **No, correct symbols** opens per-symbol correction controls.
+- Low-confidence symbols are shown first for active-learning review.
+- Accepted feedback stores the symbol crop, original label, corrected label, confidence, model version, and timestamp.
+- Whole-equation feedback stores the original equation, corrected equation, correctness status, and model version.
+
+After five accepted symbol samples:
+
+1. A background retraining thread starts.
+2. The current CNN remains active.
+3. A candidate CNN is fine-tuned on the base dataset plus accepted feedback.
+4. The candidate is evaluated on fixed validation data and accepted feedback.
+5. The candidate replaces the active model only if validation does not degrade and feedback accuracy does not decrease.
+6. The previous model is copied to `cnn_previous.h5`.
+7. The next solve request detects the model file change and reloads the CNN automatically.
+
+The current implementation uses replay-based continual learning: the candidate trains on the existing base dataset plus accepted feedback, which reduces catastrophic forgetting.
+
+Apply the feedback table migration before using the feedback form:
+
+```powershell
+python manage.py migrate
+```
+
+For a stronger production loop, add duplicate/spam controls, an admin review queue, per-user rate limits, class-balance reporting, and a held-out evaluation set.
+
+## Learning Dashboard
+
+Open:
+
+```text
+http://127.0.0.1:8000/learning-dashboard/
+```
+
+The dashboard polls every ten seconds and displays:
+
+- cumulative overall equation accuracy
+- per-symbol accuracy for all 14 classes
+- accepted feedback count
+- corrections until the next retraining cycle
+- active model version
+- retraining status and history
+- confusion pairs such as actual `1` → predicted `7`
+
+The dashboard updates after accepted feedback and retraining events without requiring a page reload.
 
 ## Local Setup
 

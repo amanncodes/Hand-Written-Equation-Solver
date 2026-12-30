@@ -1,3 +1,7 @@
 from django.contrib import admin
+from solver.models import EquationFeedback, LearningEvent, RetrainingRun, SymbolFeedback
 
-# Register your models here.
+admin.site.register(SymbolFeedback)
+admin.site.register(EquationFeedback)
+admin.site.register(RetrainingRun)
+admin.site.register(LearningEvent)

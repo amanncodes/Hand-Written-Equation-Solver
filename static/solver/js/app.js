@@ -9,7 +9,17 @@ const canvasStatus = document.getElementById('canvas-status');
 const solveButton = document.getElementById('solve-button');
 const equationOutput = document.getElementById('equation-output');
 const resultOutput = document.getElementById('result-output');
+const feedbackCard = document.getElementById('feedback-card');
+const symbolReviewList = document.getElementById('symbol-review-list');
+const feedbackStatus = document.getElementById('feedback-status');
+const feedbackSubmit = document.getElementById('feedback-submit');
+const wholeFeedbackCard = document.getElementById('whole-feedback-card');
+const equationCorrect = document.getElementById('equation-correct');
+const equationIncorrect = document.getElementById('equation-incorrect');
 const csrfToken = document.querySelector('#csrf-form input[name="csrfmiddlewaretoken"]').value;
+let reviewedImage = null;
+let reviewedEquation = '';
+let reviewedSymbols = [];
 
 let activeTool = 'pen';
 let penColor = '#151515';
@@ -31,6 +41,9 @@ function resetCanvas() {
     canvasStatus.textContent = 'Ready';
     equationOutput.textContent = '—';
     resultOutput.textContent = '—';
+    feedbackCard.hidden = true;
+    wholeFeedbackCard.hidden = true;
+    reviewedImage = null;
     setStatus('Canvas reset. Draw a new equation.', 'success');
 }
 
@@ -180,8 +193,13 @@ solveButton.addEventListener('click', async () => {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Prediction failed.');
+        reviewedImage = createSolveImage();
+        reviewedEquation = data.equation.replaceAll('×', '*').replaceAll('÷', '/');
+        reviewedSymbols = data.symbols;
         equationOutput.textContent = data.equation;
-        resultOutput.textContent = data.result;
+        resultOutput.textContent = data.result === null ? 'Unable to solve' : data.result;
+        renderSymbolReview(data.symbols);
+        wholeFeedbackCard.hidden = false;
         canvasStatus.textContent = 'Solved';
         setStatus('Equation solved.', 'success');
     } catch (error) {
@@ -193,6 +211,108 @@ solveButton.addEventListener('click', async () => {
         solveButton.disabled = false;
     }
 });
+
+feedbackSubmit.addEventListener('click', async () => {
+    if (!reviewedImage) return;
+    feedbackSubmit.disabled = true;
+    feedbackStatus.textContent = 'Saving your review...';
+    try {
+        const labels = [...symbolReviewList.querySelectorAll('select')].map(select => select.value);
+        const correctedEquation = labels.join('').replaceAll('*', '×').replaceAll('/', '÷');
+        const response = await fetch('/feedback/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({
+                image: reviewedImage,
+                labels,
+                whole_equation_correct: false,
+                original_equation: reviewedEquation,
+                corrected_equation: correctedEquation,
+            }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not save review.');
+        feedbackStatus.textContent = `Thanks. ${data.saved} reviewed symbols saved.`;
+        feedbackStatus.className = 'feedback-status success';
+        feedbackSubmit.textContent = 'Review saved';
+        setStatus(data.retraining_started ? 'Retraining started after five accepted samples.' : 'Review accepted.', 'success');
+    } catch (error) {
+        feedbackStatus.textContent = error.message;
+        feedbackStatus.className = 'feedback-status error';
+        feedbackSubmit.disabled = false;
+    }
+});
+
+equationCorrect.addEventListener('click', async () => {
+    if (!reviewedImage) return;
+    equationCorrect.disabled = true;
+    equationIncorrect.disabled = true;
+    try {
+        const labels = reviewedSymbols.map(symbol => symbol.label);
+        const response = await fetch('/feedback/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({
+                image: reviewedImage,
+                labels,
+                whole_equation_correct: true,
+                original_equation: reviewedEquation,
+                corrected_equation: reviewedEquation,
+            }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not save confirmation.');
+        wholeFeedbackCard.hidden = true;
+        feedbackCard.hidden = true;
+        setStatus(`Equation confirmed. ${data.saved} symbol samples accepted.`, 'success');
+    } catch (error) {
+        setStatus(error.message, 'error');
+    } finally {
+        equationCorrect.disabled = false;
+        equationIncorrect.disabled = false;
+    }
+});
+
+equationIncorrect.addEventListener('click', () => {
+    wholeFeedbackCard.hidden = true;
+    feedbackCard.hidden = false;
+    feedbackStatus.textContent = 'Correct each wrong symbol, then submit the review.';
+});
+
+function renderSymbolReview(symbols) {
+    const classes = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '/', '*', '-'];
+    symbolReviewList.replaceChildren();
+    symbols.map((symbol, index) => ({ symbol, index }))
+        .sort((a, b) => a.symbol.confidence - b.symbol.confidence)
+        .forEach(({ symbol, index }) => {
+        const row = document.createElement('label');
+        row.className = 'symbol-review';
+        const number = document.createElement('span');
+        number.className = 'symbol-number';
+        number.textContent = `${index + 1}`;
+        const detail = document.createElement('span');
+        detail.className = 'symbol-prediction';
+        detail.textContent = symbol.confidence < .7
+            ? `Low confidence · ${Math.round(symbol.confidence * 100)}% · confirm`
+            : `Model read ${symbol.label} · ${Math.round(symbol.confidence * 100)}% confidence`;
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', `Correct label for symbol ${index + 1}`);
+        classes.forEach(label => {
+            const option = document.createElement('option');
+            option.value = label;
+            option.textContent = label === '*' ? '×' : label === '/' ? '÷' : label;
+            option.selected = label === symbol.label;
+            select.append(option);
+            });
+        row.append(number, detail, select);
+        symbolReviewList.append(row);
+    });
+    feedbackCard.hidden = true;
+    feedbackStatus.textContent = '';
+    feedbackStatus.className = 'feedback-status';
+    feedbackSubmit.disabled = false;
+    feedbackSubmit.textContent = 'Submit review';
+}
 
 clearCanvas();
 

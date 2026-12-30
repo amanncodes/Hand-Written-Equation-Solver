@@ -22,4 +22,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name='index'),
     path('solve/', views.solve, name='solve'),
+    path('feedback/', views.submit_feedback, name='feedback'),
+    path('learning-dashboard/', views.learning_dashboard, name='learning_dashboard'),
+    path('learning-data/', views.learning_data, name='learning_data'),
 ]

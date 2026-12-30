@@ -24,6 +24,7 @@
                 View source
                 <span aria-hidden="true">↗</span>
             </a>
+            <a class="repo-link" href="/learning-dashboard/">Learning dashboard</a>
         </header>
 
         <section class="hero">
@@ -128,6 +129,27 @@
                     <div class="result-output" id="result-output">—</div>
                 </div>
             </div>
+            <section class="whole-feedback-card" id="whole-feedback-card" hidden>
+                <div>
+                    <span class="result-label">Was the whole equation correct?</span>
+                    <p>Confirm the equation before the model uses this result for learning.</p>
+                </div>
+                <div class="whole-feedback-actions">
+                    <button class="feedback-correct" id="equation-correct" type="button">Yes, correct</button>
+                    <button class="feedback-incorrect" id="equation-incorrect" type="button">No, correct symbols</button>
+                </div>
+            </section>
+            <section class="feedback-card" id="feedback-card" hidden>
+                <div class="feedback-heading">
+                    <div>
+                        <span class="result-label">Help improve recognition</span>
+                        <p>Check each symbol. Accepted reviews trigger retraining after every five symbol samples.</p>
+                    </div>
+                    <button class="feedback-submit" id="feedback-submit" type="button">Submit review</button>
+                </div>
+                <div class="symbol-review-list" id="symbol-review-list"></div>
+                <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+            </section>
         </section>
     </main>
 

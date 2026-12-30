@@ -156,6 +156,41 @@ button { cursor: pointer; }
 .equation-output, .result-output { overflow-wrap: anywhere; margin-top: 10px; font-family: "Space Grotesk", sans-serif; font-size: clamp(28px, 4vw, 48px); font-weight: 700; }
 .result-output { color: var(--accent-dark); }
 .result-divider { background: var(--line); }
+.feedback-card { padding: 24px; border: 1px solid rgba(20,20,20,.08); border-radius: 20px; background: var(--card); box-shadow: 0 18px 55px rgba(28,28,28,.06); }
+.whole-feedback-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 24px; border: 1px solid rgba(20,20,20,.08); border-radius: 20px; background: var(--card); }
+.whole-feedback-card[hidden] { display: none; }
+.whole-feedback-card p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.whole-feedback-actions { display: flex; gap: 8px; }
+.feedback-correct, .feedback-incorrect { padding: 10px 14px; border-radius: 10px; font-weight: 700; }
+.feedback-correct { border: 0; background: #087f5b; color: #fff; }
+.feedback-incorrect { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.feedback-correct:disabled, .feedback-incorrect:disabled { opacity: .6; }
+.feedback-card[hidden] { display: none; }
+.feedback-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.feedback-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.feedback-submit { padding: 11px 15px; border: 0; border-radius: 11px; background: var(--blue); color: #fff; font-weight: 700; }
+.feedback-submit:disabled { opacity: .6; cursor: wait; }
+.symbol-review-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 9px; margin-top: 18px; }
+.symbol-review { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.symbol-number { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 8px; background: #f1efea; color: var(--muted); font-size: 12px; font-weight: 700; }
+.symbol-prediction { color: var(--muted); font-size: 12px; }
+.symbol-review select { min-width: 48px; padding: 7px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 700; }
+.feedback-status { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.feedback-status.success { color: #087f5b; }
+.feedback-status.error { color: #b42318; }
+.dashboard-shell { padding-bottom: 80px; }
+.dashboard-hero { padding-bottom: 28px; }
+.metric-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 18px; }
+.metric-grid article { padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.metric-grid span { display: block; color: var(--muted); font-size: 12px; }
+.metric-grid strong { display: block; margin-top: 8px; font-family: "Space Grotesk",sans-serif; font-size: 28px; }
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.chart-card { padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.chart-card.wide { grid-column: span 2; }
+.chart-card h2 { margin: 0 0 18px; font-size: 16px; }
+.confusion-list,.run-list { display: grid; gap: 8px; }
+.confusion-list div,.run-list div { display:flex; justify-content:space-between; gap:20px; padding:10px 12px; border-radius:10px; background:#f5f3ef; }
+.confusion-list span,.run-list span { color:var(--muted); font-size:12px; }
 
 @media (max-width: 760px) {
     .page-shell { width: min(100% - 24px, 1160px); }
@@ -172,4 +207,9 @@ button { cursor: pointer; }
     .solve-button { width: 100%; }
     .result-card { grid-template-columns: 1fr; gap: 18px; }
     .result-divider { width: 100%; height: 1px; }
+    .feedback-heading { align-items: flex-start; flex-direction: column; }
+    .whole-feedback-card { align-items: flex-start; flex-direction: column; }
+    .metric-grid { grid-template-columns: 1fr 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .chart-card.wide { grid-column: span 1; }
 }
