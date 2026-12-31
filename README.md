@@ -53,6 +53,20 @@ Stop the server with `Ctrl+C`.
 
 The app starts a background retraining cycle after every five accepted symbol samples. It trains a candidate CNN on the base dataset plus accepted feedback, validates the candidate, and promotes it only when validation safeguards pass. The previous CNN is copied to `cnn_previous.h5`. The active CNN reloads automatically after promotion.
 
+## Screenshots
+
+![Solved 5+3 equation showing predicted equation 5+3 and result 8](docs/screenshots/solved-equation.png)
+
+**Solved equation:** A `5+3` drawing is recognized as `5+3`, produces the result `8`, and prompts the user to confirm the whole equation for learning.
+
+![Django equation solver workspace with drawing canvas and tools](docs/screenshots/django-workspace.png)
+
+**Django workspace:** The local web interface provides the drawing canvas, pen/eraser controls, canvas modes, undo/redo/reset tools, solve button, and learning-dashboard link.
+
+![Per-symbol review with low-confidence symbols and submit review button](docs/screenshots/symbol-review.png)
+
+**Per-symbol review:** Low-confidence symbols are shown first so the user can correct labels before submitting feedback and triggering the automatic retraining loop.
+
 ## Required Local Files
 
 The application expects these files/folders to exist:
